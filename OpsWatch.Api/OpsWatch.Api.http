@@ -1,0 +1,6 @@
+@OpsWatch.Api_HostAddress = http://localhost:5189
+
+GET {{OpsWatch.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
