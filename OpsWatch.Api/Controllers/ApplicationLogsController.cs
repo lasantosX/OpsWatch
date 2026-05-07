@@ -18,9 +18,23 @@ public class ApplicationLogsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ApplicationLog>>> GetLogs()
+    public async Task<ActionResult<IEnumerable<ApplicationLog>>> GetLogs(
+        [FromQuery] string? severity,
+        [FromQuery] string? applicationName)
     {
-        var logs = await _context.ApplicationLogs
+        var query = _context.ApplicationLogs.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(severity))
+        {
+            query = query.Where(x => x.Severity == severity);
+        }
+
+        if (!string.IsNullOrWhiteSpace(applicationName))
+        {
+            query = query.Where(x => x.ApplicationName.Contains(applicationName));
+        }
+
+        var logs = await query
             .OrderByDescending(x => x.CreatedAt)
             .Take(100)
             .ToListAsync();
